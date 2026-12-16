@@ -4,606 +4,132 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#090b18">
 <title>TrustCheck — Verify Before You Trust</title>
-<meta name="description" content="TrustCheck helps you investigate online links, advertisements and digital claims with evidence-based trust analysis.">
-
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-
 <style>
-:root {
-  --bg: #090b18;
-  --panel: #11152a;
-  --panel2: #151a32;
-  --text: #f5f6ff;
-  --muted: #969bb5;
-  --purple: #9270ff;
-  --blue: #4e9dff;
-  --border: rgba(255,255,255,.09);
-}
-
-* { margin:0; padding:0; box-sizing:border-box; }
-
-html { scroll-behavior:smooth; }
-
-body {
-  background:var(--bg);
-  color:var(--text);
-  font-family:'DM Sans',sans-serif;
-  overflow-x:hidden;
-}
-
-body::before {
-  content:"";
-  position:fixed;
-  width:600px;
-  height:600px;
-  top:-300px;
-  left:25%;
-  background:#6945ff;
-  filter:blur(180px);
-  opacity:.14;
-  pointer-events:none;
-  z-index:-1;
-}
-
-a { color:inherit; text-decoration:none; }
-
-.container {
-  width:min(1120px,90%);
-  margin:auto;
-}
-
-nav {
-  height:82px;
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  border-bottom:1px solid var(--border);
-}
-
-.logo {
-  display:flex;
-  align-items:center;
-  gap:11px;
-  font-family:'Space Grotesk',sans-serif;
-  font-size:23px;
-  font-weight:700;
-  letter-spacing:-1px;
-}
-
-.logo-icon {
-  width:37px;
-  height:37px;
-  border-radius:12px;
-  background:linear-gradient(135deg,#9875ff,#438eff);
-  display:grid;
-  place-items:center;
-  font-size:20px;
-  box-shadow:0 0 25px #7755ff50;
-}
-
-.logo span { color:#a58aff; }
-
-.nav-links {
-  display:flex;
-  align-items:center;
-  gap:32px;
-  color:#a6abc1;
-  font-size:14px;
-}
-
-.nav-links a:hover { color:white; }
-
-.nav-button {
-  padding:11px 19px;
-  border:1px solid var(--border);
-  border-radius:9px;
-  font-size:13px;
-  font-weight:600;
-  background:#ffffff08;
-}
-
-.hero {
-  padding:105px 0 80px;
-  text-align:center;
-}
-
-.eyebrow {
-  display:inline-flex;
-  gap:9px;
-  align-items:center;
-  padding:9px 15px;
-  border:1px solid #9574ff40;
-  background:#9574ff12;
-  border-radius:30px;
-  color:#c1b2ff;
-  font-size:12px;
-  font-weight:600;
-  letter-spacing:.5px;
-}
-
-.dot {
-  height:7px;
-  width:7px;
-  background:#9d80ff;
-  border-radius:50%;
-  box-shadow:0 0 12px #9d80ff;
-}
-
-h1 {
-  font-family:'Space Grotesk',sans-serif;
-  font-size:clamp(44px,7vw,76px);
-  line-height:1.08;
-  letter-spacing:-4px;
-  max-width:850px;
-  margin:28px auto 20px;
-}
-
-.gradient {
-  background:linear-gradient(100deg,#a68aff,#6abaff);
-  -webkit-background-clip:text;
-  background-clip:text;
-  color:transparent;
-}
-
-.hero-description {
-  color:var(--muted);
-  max-width:610px;
-  margin:auto;
-  font-size:16px;
-  line-height:1.8;
-}
-
-.verify-card {
-  width:min(720px,100%);
-  margin:43px auto 0;
-  padding:9px;
-  display:flex;
-  gap:9px;
-  background:rgba(20,25,48,.88);
-  border:1px solid #8870ff50;
-  border-radius:16px;
-  box-shadow:0 20px 80px #6548ff17;
-}
-
-.verify-card input {
-  min-width:0;
-  flex:1;
-  background:transparent;
-  border:0;
-  outline:0;
-  color:white;
-  padding:14px 16px;
-  font-size:14px;
-  font-family:inherit;
-}
-
-.verify-card input::placeholder { color:#777f9d; }
-
-.verify-card button {
-  border:0;
-  border-radius:10px;
-  padding:0 24px;
-  color:white;
-  font-weight:700;
-  background:linear-gradient(120deg,#9470ff,#4b94ff);
-  cursor:pointer;
-  font-family:inherit;
-  transition:.2s;
-}
-
-.verify-card button:hover {
-  transform:translateY(-2px);
-  box-shadow:0 8px 25px #7358ff55;
-}
-
-#result {
-  display:none;
-  max-width:720px;
-  margin:18px auto 0;
-  padding:18px;
-  text-align:left;
-  border:1px solid var(--border);
-  border-radius:12px;
-  background:var(--panel);
-  color:#c4c9dc;
-  font-size:14px;
-  line-height:1.7;
-}
-
-.hero-note {
-  color:#727a99;
-  font-size:12px;
-  margin-top:17px;
-}
-
-.trust-strip {
-  display:flex;
-  justify-content:center;
-  gap:45px;
-  flex-wrap:wrap;
-  padding:25px 0;
-  border-top:1px solid var(--border);
-  border-bottom:1px solid var(--border);
-  color:#858ba6;
-  font-size:13px;
-}
-
-.trust-strip span { display:flex; gap:9px; align-items:center; }
-
-.section {
-  padding:95px 0;
-}
-
-.section-heading {
-  text-align:center;
-  max-width:620px;
-  margin:0 auto 48px;
-}
-
-.section-heading h2 {
-  font-family:'Space Grotesk',sans-serif;
-  font-size:clamp(30px,5vw,43px);
-  letter-spacing:-1.5px;
-  margin-bottom:15px;
-}
-
-.section-heading p {
-  color:var(--muted);
-  line-height:1.8;
-  font-size:14px;
-}
-
-.features {
-  display:grid;
-  grid-template-columns:repeat(3,1fr);
-  gap:18px;
-}
-
-.feature-card {
-  padding:28px;
-  background:linear-gradient(145deg,#151a31,#101426);
-  border:1px solid var(--border);
-  border-radius:17px;
-  transition:.3s;
-}
-
-.feature-card:hover {
-  transform:translateY(-5px);
-  border-color:#8a70ff70;
-}
-
-.feature-icon {
-  width:47px;
-  height:47px;
-  display:grid;
-  place-items:center;
-  border-radius:13px;
-  font-size:22px;
-  background:#9875ff19;
-  margin-bottom:23px;
-}
-
-.feature-card h3 {
-  font-family:'Space Grotesk',sans-serif;
-  font-size:19px;
-  margin-bottom:12px;
-}
-
-.feature-card p {
-  font-size:13px;
-  color:var(--muted);
-  line-height:1.8;
-}
-
-.how-section {
-  background:linear-gradient(180deg,transparent,#12162a65,transparent);
-}
-
-.steps {
-  display:grid;
-  grid-template-columns:repeat(3,1fr);
-  gap:22px;
-}
-
-.step {
-  padding:25px;
-  border-left:2px solid #9270ff;
-  background:#ffffff06;
-  border-radius:0 12px 12px 0;
-}
-
-.step-number {
-  color:#a88aff;
-  font-family:'Space Grotesk',sans-serif;
-  font-size:13px;
-  margin-bottom:14px;
-}
-
-.step h3 { margin-bottom:10px; font-size:17px; }
-
-.step p {
-  color:var(--muted);
-  font-size:13px;
-  line-height:1.8;
-}
-
-.cta {
-  text-align:center;
-  padding:60px 25px;
-  border:1px solid #8d75ff35;
-  border-radius:24px;
-  background:radial-gradient(ellipse at top,#6348ad32,transparent 70%),#12162a;
-}
-
-.cta h2 {
-  font-family:'Space Grotesk',sans-serif;
-  font-size:36px;
-  letter-spacing:-1.5px;
-  margin-bottom:14px;
-}
-
-.cta p {
-  color:var(--muted);
-  margin-bottom:26px;
-  line-height:1.7;
-}
-
-.cta a {
-  display:inline-block;
-  background:linear-gradient(120deg,#9470ff,#4b94ff);
-  padding:13px 25px;
-  border-radius:10px;
-  font-weight:700;
-  font-size:14px;
-}
-
-footer {
-  border-top:1px solid var(--border);
-  padding:30px 0;
-  color:#858ba6;
-  font-size:12px;
-}
-
-.footer-inner {
-  display:flex;
-  justify-content:space-between;
-  gap:20px;
-  flex-wrap:wrap;
-}
-
-@media(max-width:700px) {
-  .nav-links { display:none; }
-  .hero { padding:75px 0 60px; }
-  h1 { letter-spacing:-2px; }
-  .verify-card { flex-direction:column; }
-  .verify-card button { padding:15px; }
-  .features,.steps { grid-template-columns:1fr; }
-  .section { padding:70px 0; }
-  .trust-strip { gap:18px; }
-  .cta h2 { font-size:29px; }
-}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#080d1b;color:#f5f7ff}
+header{padding:22px 8%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #202a40}
+.logo{font-size:25px;font-weight:800;color:#8da8ff}
+.logo span{color:white}
+nav a{color:#c4cce0;text-decoration:none;margin-left:22px;font-size:14px}
+.hero{text-align:center;padding:95px 20px 65px;background:radial-gradient(ellipse at top,#192b56 0%,#080d1b 68%)}
+.tag{color:#9bb2ff;border:1px solid #344c83;padding:8px 14px;border-radius:30px;font-size:12px}
+h1{font-size:clamp(38px,6vw,65px);line-height:1.1;margin:28px 0 18px}
+h1 span{color:#91aaff}
+.hero p{color:#aab5cc;max-width:620px;margin:0 auto;line-height:1.7}
+.panel{max-width:720px;margin:40px auto 0;background:#111a2d;border:1px solid #293957;border-radius:16px;padding:25px;text-align:left}
+.panel label{display:block;margin-bottom:12px;font-size:14px;color:#dce4f5}
+.inputrow{display:flex;gap:10px}
+input{flex:1;min-width:0;padding:16px;border-radius:9px;border:1px solid #354665;background:#080f20;color:white;font-size:15px;outline:none}
+button{border:0;border-radius:9px;padding:0 24px;background:#6688ff;color:white;font-weight:bold;font-size:14px;cursor:pointer}
+button:disabled{opacity:.6;cursor:wait}
+#result{margin-top:18px;padding:15px;border-radius:9px;background:#0b1324;color:#dce4f5;line-height:1.6;display:none;overflow-wrap:anywhere}
+.note{font-size:12px;color:#8492ad;margin-top:12px}
+.features{max-width:1050px;margin:65px auto;padding:0 22px}
+.features h2{text-align:center;font-size:30px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;margin-top:30px}
+.card{background:#111a2d;border:1px solid #263652;border-radius:13px;padding:23px}
+.card h3{margin-top:0;color:#a9bcff}
+.card p{color:#aab5cc;line-height:1.6;font-size:14px}
+footer{text-align:center;padding:30px;color:#71809c;border-top:1px solid #202a40;font-size:13px}
+@media(max-width:600px){header{padding:18px 5%}nav a{margin-left:10px}.hero{padding-top:70px}.inputrow{flex-direction:column}button{padding:16px}}
 </style>
 </head>
-
 <body>
 
-<div class="container">
+<header>
+  <div class="logo">Trust<span>Check</span></div>
+  <nav><a href="#check">Check Link</a><a href="#features">Features</a></nav>
+</header>
 
-<nav>
-  <a class="logo" href="#">
-    <div class="logo-icon">✦</div>
-    Trust<span>Check</span>
-  </a>
+<section class="hero">
+  <span class="tag">YOUR DIGITAL TRUST ASSISTANT</span>
+  <h1>Think Before You<br><span>Trust.</span></h1>
+  <p>Check suspicious links, job posts, advertisements and online claims before you trust them.</p>
 
-  <div class="nav-links">
-    <a href="#features">Features</a>
-    <a href="#how-it-works">How It Works</a>
-    <a href="#about">About</a>
-  </div>
-
-  <a class="nav-button" href="#verify">Get Started ↗</a>
-</nav>
-
-<main>
-<section class="hero" id="verify">
-
-  <div class="eyebrow">
-    <span class="dot"></span>
-    YOUR DIGITAL TRUST COMPANION
-  </div>
-
-  <h1>
-    The internet is full of claims.<br>
-    <span class="gradient">Know what to trust.</span>
-  </h1>
-
-  <p class="hero-description">
-    Investigate suspicious links, advertisements, online businesses
-    and digital claims. Make informed decisions with evidence,
-    transparency and confidence.
-  </p>
-
-  <form class="verify-card" id="checkForm">
-    <input
-      type="url"
-      id="linkInput"
-      placeholder="Paste a website, post or advertisement URL..."
-      required
-    >
-    <button type="submit">Check Link ↗</button>
-  </form>
-
-  <div id="result" role="status" aria-live="polite"></div>
-
-  <p class="hero-note">
-    Free to explore · Evidence-focused · No instant trust judgments
-  </p>
-
-</section>
-
-<div class="trust-strip">
-  <span>✦ Link Investigation</span>
-  <span>◈ Business Research</span>
-  <span>⌕ Claim Analysis</span>
-  <span>◇ Evidence First</span>
-</div>
-
-<section class="section" id="features">
-
-  <div class="section-heading">
-    <h2>Trust should be <span class="gradient">earned.</span></h2>
-    <p>
-      A smarter way to explore the digital world.
-      Understand what is behind the links and claims you encounter online.
-    </p>
-  </div>
-
-  <div class="features">
-
-    <article class="feature-card">
-      <div class="feature-icon">⌕</div>
-      <h3>Link Investigation</h3>
-      <p>
-        Examine online links and identify information
-        that deserves a closer look.
-      </p>
-    </article>
-
-    <article class="feature-card">
-      <div class="feature-icon">◈</div>
-      <h3>Business Insights</h3>
-      <p>
-        Explore available information about online
-        businesses, services and organizations.
-      </p>
-    </article>
-
-    <article class="feature-card">
-      <div class="feature-icon">✧</div>
-      <h3>Claim Analysis</h3>
-      <p>
-        Understand digital claims by examining
-        supporting information and available evidence.
-      </p>
-    </article>
-
-    <article class="feature-card">
-      <div class="feature-icon">⌑</div>
-      <h3>Ad Awareness</h3>
-      <p>
-        Learn more about promotional content
-        before making decisions.
-      </p>
-    </article>
-
-    <article class="feature-card">
-      <div class="feature-icon">◉</div>
-      <h3>Evidence Focused</h3>
-      <p>
-        Clear explanations and transparent sources
-        should guide every assessment.
-      </p>
-    </article>
-
-    <article class="feature-card">
-      <div class="feature-icon">◇</div>
-      <h3>Responsible Results</h3>
-      <p>
-        Uncertain information should remain uncertain.
-        No unsupported guarantees or false confidence.
-      </p>
-    </article>
-
+  <div class="panel" id="check">
+    <label for="urlInput">Paste a link you want to check</label>
+    <div class="inputrow">
+      <input id="urlInput" type="url" placeholder="https://example.com" />
+      <button id="checkButton" onclick="checkLink()">Check Link</button>
+    </div>
+    <div id="result"></div>
+    <div class="note">Prototype stage: link submission is available. Full verification is not connected yet.</div>
   </div>
 </section>
 
-<section class="section how-section" id="how-it-works">
-
-  <div class="section-heading">
-    <h2>Simple. Clear. <span class="gradient">Transparent.</span></h2>
-    <p>
-      Our planned verification experience is designed
-      around three simple stages.
-    </p>
-  </div>
-
-  <div class="steps">
-
-    <div class="step">
-      <div class="step-number">STEP 01</div>
-      <h3>Submit a Link</h3>
-      <p>Share the online link, advertisement or claim you want to investigate.</p>
+<section class="features" id="features">
+  <h2>What TrustCheck aims to do</h2>
+  <div class="cards">
+    <div class="card">
+      <h3>Link Checking</h3>
+      <p>Submit a website or online post link for review.</p>
     </div>
-
-    <div class="step">
-      <div class="step-number">STEP 02</div>
-      <h3>Analyze Information</h3>
-      <p>Review relevant sources, available evidence and important details.</p>
+    <div class="card">
+      <h3>Scam Awareness</h3>
+      <p>Help users become more careful about suspicious online offers.</p>
     </div>
-
-    <div class="step">
-      <div class="step-number">STEP 03</div>
-      <h3>Understand the Result</h3>
-      <p>Get a transparent explanation of findings, limitations and evidence.</p>
+    <div class="card">
+      <h3>Evidence-Based Results</h3>
+      <p>Future verification features will aim to show evidence behind their findings.</p>
     </div>
-
   </div>
 </section>
 
-<section class="section" id="about">
-  <div class="cta">
-    <h2>Think before you <span class="gradient">trust.</span></h2>
-    <p>
-      A more informed digital world starts with better questions.
-      Explore TrustCheck.
-    </p>
-    <a href="#verify">Investigate a Link ↗</a>
-  </div>
-</section>
-
-</main>
-
-<footer>
-  <div class="footer-inner">
-    <div class="logo">
-      <div class="logo-icon">✦</div>
-      Trust<span>Check</span>
-    </div>
-    <p>© 2026 TrustCheck. Built for a more informed internet.</p>
-  </div>
-</footer>
-
-</div>
+<footer>© 2026 TrustCheck. Verify Before You Trust.</footer>
 
 <script>
-const form = document.getElementById("checkForm");
-const input = document.getElementById("linkInput");
-const result = document.getElementById("result");
+const API_URL = "https://trustcheck-api.mohammademteaz2.workers.dev/api/check";
 
-form.addEventListener("submit", function(event) {
-  event.preventDefault();
+async function checkLink() {
+  const input = document.getElementById("urlInput");
+  const button = document.getElementById("checkButton");
+  const result = document.getElementById("result");
+  const value = input.value.trim();
+
+  result.style.display = "block";
+
+  if (!value) {
+    result.textContent = "Please paste a link first.";
+    return;
+  }
+
+  let validUrl;
+  try {
+    validUrl = new URL(value);
+    if (!["http:", "https:"].includes(validUrl.protocol)) throw new Error();
+  } catch {
+    result.textContent = "Please enter a valid website link starting with https:// or http://";
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "Checking...";
+  result.textContent = "Sending your link to TrustCheck...";
 
   try {
-    const url = new URL(input.value.trim());
+    const response = await fetch(API_URL, {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({url: validUrl.href})
+    });
 
-    if (!["http:", "https:"].includes(url.protocol)) {
-      throw new Error("Invalid protocol");
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "The request could not be completed.");
     }
 
-    result.style.display = "block";
     result.textContent =
-      "Link format accepted: " + url.hostname +
-      ". This is a visual prototype. Actual verification is not connected yet.";
-  } catch {
-    result.style.display = "block";
-    result.textContent =
-      "Please enter a valid HTTP or HTTPS website URL.";
+      "Link received successfully. Verification engine is not connected yet. Submitted link: " +
+      data.submittedUrl;
+  } catch (error) {
+    result.textContent = "Connection error: " + error.message;
+  } finally {
+    button.disabled = false;
+    button.textContent = "Check Link";
   }
-});
+}
 </script>
 
 </body>

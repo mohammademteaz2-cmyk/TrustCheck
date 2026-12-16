@@ -13,19 +13,20 @@ header{padding:22px 8%;display:flex;justify-content:space-between;align-items:ce
 .logo{font-size:25px;font-weight:800;color:#8da8ff}
 .logo span{color:white}
 nav a{color:#c4cce0;text-decoration:none;margin-left:22px;font-size:14px}
-.hero{text-align:center;padding:95px 20px 65px;background:radial-gradient(ellipse at top,#192b56 0%,#080d1b 68%)}
+.hero{text-align:center;padding:85px 20px 65px;background:radial-gradient(ellipse at top,#192b56 0%,#080d1b 68%)}
 .tag{color:#9bb2ff;border:1px solid #344c83;padding:8px 14px;border-radius:30px;font-size:12px}
 h1{font-size:clamp(38px,6vw,65px);line-height:1.1;margin:28px 0 18px}
 h1 span{color:#91aaff}
 .hero p{color:#aab5cc;max-width:620px;margin:0 auto;line-height:1.7}
-.panel{max-width:720px;margin:40px auto 0;background:#111a2d;border:1px solid #293957;border-radius:16px;padding:25px;text-align:left}
+.panel{max-width:720px;margin:35px auto 0;background:#111a2d;border:1px solid #293957;border-radius:16px;padding:25px;text-align:left}
 .panel label{display:block;margin-bottom:12px;font-size:14px;color:#dce4f5}
 .inputrow{display:flex;gap:10px}
-input{flex:1;min-width:0;padding:16px;border-radius:9px;border:1px solid #354665;background:#080f20;color:white;font-size:15px;outline:none}
-button{border:0;border-radius:9px;padding:0 24px;background:#6688ff;color:white;font-weight:bold;font-size:14px;cursor:pointer}
+input,textarea{width:100%;padding:16px;border-radius:9px;border:1px solid #354665;background:#080f20;color:white;font-size:15px;outline:none}
+textarea{min-height:120px;resize:vertical;line-height:1.6}
+button{border:0;border-radius:9px;padding:15px 24px;background:#6688ff;color:white;font-weight:bold;font-size:14px;cursor:pointer}
 button:disabled{opacity:.6;cursor:wait}
-#result{margin-top:18px;padding:15px;border-radius:9px;background:#0b1324;color:#dce4f5;line-height:1.6;display:none;overflow-wrap:anywhere;white-space:pre-wrap}
-.note{font-size:12px;color:#8492ad;margin-top:12px}
+#result,#claimResult{margin-top:18px;padding:15px;border-radius:9px;background:#0b1324;color:#dce4f5;line-height:1.7;display:none;overflow-wrap:anywhere;white-space:pre-wrap}
+.note{font-size:12px;color:#8492ad;margin-top:12px;line-height:1.6}
 .features{max-width:1050px;margin:65px auto;padding:0 22px}
 .features h2{text-align:center;font-size:30px}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;margin-top:30px}
@@ -38,7 +39,7 @@ header{padding:18px 5%}
 nav a{margin-left:10px}
 .hero{padding-top:70px}
 .inputrow{flex-direction:column}
-button{padding:16px}
+button{width:100%}
 }
 </style>
 </head>
@@ -49,6 +50,7 @@ button{padding:16px}
   <div class="logo">Trust<span>Check</span></div>
   <nav>
     <a href="#check">Check Link</a>
+    <a href="#claim">Check Claim</a>
     <a href="#features">Features</a>
   </nav>
 </header>
@@ -60,34 +62,37 @@ button{padding:16px}
 
   <div class="panel" id="check">
     <label for="urlInput">Paste a link you want to check</label>
-
     <div class="inputrow">
       <input id="urlInput" type="url" placeholder="https://example.com">
       <button id="checkButton" type="button" onclick="checkLink()">Check Link</button>
     </div>
-
     <div id="result"></div>
-    <div class="note">Prototype stage: link risk checking is connected. Full content verification is still under development.</div>
+    <div class="note">Preliminary URL risk checking. This does not prove that website content is true or false.</div>
+  </div>
+
+  <div class="panel" id="claim">
+    <label for="claimInput">Write a claim you want to verify</label>
+    <textarea id="claimInput" placeholder="Example: Bangladesh became independent in 1971."></textarea>
+    <button id="claimButton" type="button" onclick="checkClaim()" style="width:100%;margin-top:12px">Verify Claim</button>
+    <div id="claimResult"></div>
+    <div class="note">TrustCheck searches reference sources and performs preliminary analysis. Results require independent verification.</div>
   </div>
 </section>
 
 <section class="features" id="features">
   <h2>What TrustCheck aims to do</h2>
-
   <div class="cards">
     <div class="card">
       <h3>Link Checking</h3>
       <p>Submit a website or online post link for review.</p>
     </div>
-
     <div class="card">
-      <h3>Scam Awareness</h3>
-      <p>Help users become more careful about suspicious online offers.</p>
+      <h3>Claim Verification</h3>
+      <p>Search reference sources related to a written claim.</p>
     </div>
-
     <div class="card">
-      <h3>Evidence-Based Results</h3>
-      <p>Future verification features will aim to show evidence behind their findings.</p>
+      <h3>Evidence Analysis</h3>
+      <p>Review source relevance and preliminary domain information.</p>
     </div>
   </div>
 </section>
@@ -95,7 +100,23 @@ button{padding:16px}
 <footer>© 2026 TrustCheck. Verify Before You Trust.</footer>
 
 <script>
-const API_URL = "https://trustcheck-api.mohammademteaz2.workers.dev/api/check";
+const API_BASE = "https://trustcheck-api.mohammademteaz2.workers.dev";
+
+async function apiPost(endpoint, body) {
+  const response = await fetch(API_BASE + endpoint, {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify(body)
+  });
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data.error || "Request failed.");
+  }
+
+  return data;
+}
 
 async function checkLink() {
   const input = document.getElementById("urlInput");
@@ -103,7 +124,6 @@ async function checkLink() {
   const result = document.getElementById("result");
 
   const value = input.value.trim();
-
   result.style.display = "block";
 
   if (!value) {
@@ -115,12 +135,11 @@ async function checkLink() {
 
   try {
     validUrl = new URL(value);
-
     if (!["http:", "https:"].includes(validUrl.protocol)) {
       throw new Error();
     }
   } catch {
-    result.textContent = "Please enter a valid website link starting with https:// or http://";
+    result.textContent = "Please enter a valid HTTP or HTTPS website link.";
     return;
   }
 
@@ -129,17 +148,7 @@ async function checkLink() {
   result.textContent = "Sending your link to TrustCheck...";
 
   try {
-    const response = await fetch(API_URL, {
-      method: "POST",
-      headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({url: validUrl.href})
-    });
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(data.error || "The request could not be completed.");
-    }
+    const data = await apiPost("/api/check", {url: validUrl.href});
 
     result.textContent =
       "Link submitted successfully!\n" +
@@ -147,16 +156,115 @@ async function checkLink() {
       "\nRisk level: " + (data.riskLevel || "Not available") +
       "\nRisk score: " + (data.riskScore ?? "Not available") +
       "\nSubmitted link: " + (data.submittedUrl || validUrl.href) +
-      "\n\nNote: This is a preliminary link check, not proof that the linked content is true or false.";
+      "\n\nNote: This is a preliminary URL check, not proof of content truth.";
 
   } catch (error) {
-    result.textContent =
-      "Connection error: " + error.message +
-      "\n\nPlease check the API connection and try again.";
-
+    result.textContent = "Connection error: " + error.message;
   } finally {
     button.disabled = false;
     button.textContent = "Check Link";
+  }
+}
+
+async function checkClaim() {
+  const input = document.getElementById("claimInput");
+  const button = document.getElementById("claimButton");
+  const result = document.getElementById("claimResult");
+
+  const claimText = input.value.trim();
+
+  result.style.display = "block";
+
+  if (claimText.length < 5 || claimText.length > 5000) {
+    result.textContent = "Please enter a claim between 5 and 5000 characters.";
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "Processing...";
+  result.textContent = "Step 1/5: Saving your claim...";
+
+  try {
+    // Step 1: Save claim
+    const saved = await apiPost("/api/claim", {claimText});
+    const checkId = saved.checkId;
+
+    if (!checkId) {
+      throw new Error("Claim was saved but no check ID was returned.");
+    }
+
+    result.textContent =
+      "Claim saved successfully.\nCheck ID: " + checkId +
+      "\n\nStep 2/5: Searching reference sources...";
+
+    // Step 2: Search evidence
+    const evidence = await apiPost("/api/evidence-search", {checkId});
+
+    result.textContent =
+      "Claim saved successfully.\n" +
+      "Check ID: " + checkId +
+      "\nSources found: " + evidence.sourcesFound +
+      "\n\nStep 3/5: Analyzing source relevance...";
+
+    // Step 3: Analyze evidence
+    const analysis = await apiPost("/api/analyze", {checkId});
+
+    result.textContent =
+      "Claim saved successfully.\n" +
+      "Sources found: " + evidence.sourcesFound +
+      "\nSources analyzed: " + analysis.analyzed +
+      "\n\nStep 4/5: Checking source domains...";
+
+    // Step 4: Verify source domains
+    const verification = await apiPost("/api/verify-sources", {checkId});
+
+    result.textContent =
+      "Claim saved successfully.\n" +
+      "Sources found: " + evidence.sourcesFound +
+      "\nSources analyzed: " + analysis.analyzed +
+      "\nDomains checked: " + verification.verified +
+      "\n\nStep 5/5: Preparing preliminary result...";
+
+    // Step 5: Get preliminary verdict
+    const finalResult = await apiPost("/api/final-verdict", {checkId});
+
+    let output =
+      "CLAIM CHECK COMPLETED\n\n" +
+      "Claim: " + claimText +
+      "\nCheck ID: " + checkId +
+      "\n\nPreliminary verdict: " + finalResult.verdict +
+      "\nSources found: " + evidence.sourcesFound +
+      "\nSources analyzed: " + analysis.analyzed +
+      "\nDomains checked: " + verification.verified +
+      "\nRelevant sources: " + finalResult.relevantEvidence +
+      "\n\nEXPLANATION:\n" + finalResult.explanation +
+      "\n\nREFERENCE SOURCES:\n";
+
+    if (evidence.evidence && evidence.evidence.length > 0) {
+      evidence.evidence.forEach((item, index) => {
+        output +=
+          "\n" + (index + 1) + ". " + item.title +
+          "\nURL: " + item.url +
+          "\nSummary: " + item.summary + "\n";
+      });
+    } else {
+      output += "\nNo reference sources were found.";
+    }
+
+    output +=
+      "\n\nIMPORTANT:\n" +
+      "This is an automated preliminary analysis, not a confirmed truth verdict. Check the original sources independently.";
+
+    result.textContent = output;
+
+  } catch (error) {
+    result.textContent =
+      "Claim checking could not be completed.\n" +
+      "Reason: " + error.message +
+      "\n\nYour claim may already have been saved. Check ID, if available, from the earlier response.";
+  } finally {
+    button.disabled = false;
+    button.textContent = "Verify Claim";
   }
 }
 </script>

@@ -118,11 +118,71 @@ async function checkLink() {
 
     if (!response.ok) {
       throw new Error(data.error || "The request could not be completed.");
+        const claimResponse = await fetch(
+      "https://trustcheck-api.mohammademteaz2.workers.dev/api/claim",
+      {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({claimText: validUrl.href})
+      }
+    );
+
+    const claimData = await claimResponse.json();
+
+    if (!claimResponse.ok) {
+      throw new Error(claimData.error || "Claim submission failed.");
+    }
+
+    const checkId = claimData.checkId;
+
+    await fetch(
+      "https://trustcheck-api.mohammademteaz2.workers.dev/api/evidence-search",
+      {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({checkId})
+      }
+    );
+
+    await fetch(
+      "https://trustcheck-api.mohammademteaz2.workers.dev/api/analyze",
+      {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({checkId})
+      }
+    );
+
+    await fetch(
+      "https://trustcheck-api.mohammademteaz2.workers.dev/api/verify-sources",
+      {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({checkId})
+      }
+    );
+
+    const verdictResponse = await fetch(
+      "https://trustcheck-api.mohammademteaz2.workers.dev/api/final-verdict",
+      {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({checkId})
+      }
+    );
+
+    const verdictData = await verdictResponse.json();
+
+    if (!verdictResponse.ok) {
+      throw new Error(verdictData.error || "Verdict failed.");
     }
 
     result.textContent =
-      "Link received successfully. Verification engine is not connected yet. Submitted link: " +
-      data.submittedUrl;
+      "Result: " + verdictData.verdict +
+      "\nClaim: " + verdictData.claim +
+      "\nExplanation: " + verdictData.explanation;
+
+      
   } catch (error) {
     result.textContent = "Connection error: " + error.message;
   } finally {

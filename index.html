@@ -143,7 +143,9 @@ async function checkLink() {
 
     result.textContent =
       "Link submitted successfully!\n" +
-      "Risk level: " + (data.risk_level || "Not available") +
+      "Verdict: " + (data.verdict || "Unverified") +
+      "\nRisk level: " + (data.riskLevel || "Not available") +
+      "\nRisk score: " + (data.riskScore ?? "Not available") +
       "\nSubmitted link: " + (data.submittedUrl || validUrl.href) +
       "\n\nNote: This is a preliminary link check, not proof that the linked content is true or false.";
 

@@ -5,6 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>TrustCheck — Verify Before You Trust</title>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:#080d1b;color:#f5f7ff}
@@ -23,7 +24,7 @@ h1 span{color:#91aaff}
 input{flex:1;min-width:0;padding:16px;border-radius:9px;border:1px solid #354665;background:#080f20;color:white;font-size:15px;outline:none}
 button{border:0;border-radius:9px;padding:0 24px;background:#6688ff;color:white;font-weight:bold;font-size:14px;cursor:pointer}
 button:disabled{opacity:.6;cursor:wait}
-#result{margin-top:18px;padding:15px;border-radius:9px;background:#0b1324;color:#dce4f5;line-height:1.6;display:none;overflow-wrap:anywhere}
+#result{margin-top:18px;padding:15px;border-radius:9px;background:#0b1324;color:#dce4f5;line-height:1.6;display:none;overflow-wrap:anywhere;white-space:pre-wrap}
 .note{font-size:12px;color:#8492ad;margin-top:12px}
 .features{max-width:1050px;margin:65px auto;padding:0 22px}
 .features h2{text-align:center;font-size:30px}
@@ -32,14 +33,24 @@ button:disabled{opacity:.6;cursor:wait}
 .card h3{margin-top:0;color:#a9bcff}
 .card p{color:#aab5cc;line-height:1.6;font-size:14px}
 footer{text-align:center;padding:30px;color:#71809c;border-top:1px solid #202a40;font-size:13px}
-@media(max-width:600px){header{padding:18px 5%}nav a{margin-left:10px}.hero{padding-top:70px}.inputrow{flex-direction:column}button{padding:16px}}
+@media(max-width:600px){
+header{padding:18px 5%}
+nav a{margin-left:10px}
+.hero{padding-top:70px}
+.inputrow{flex-direction:column}
+button{padding:16px}
+}
 </style>
 </head>
+
 <body>
 
 <header>
   <div class="logo">Trust<span>Check</span></div>
-  <nav><a href="#check">Check Link</a><a href="#features">Features</a></nav>
+  <nav>
+    <a href="#check">Check Link</a>
+    <a href="#features">Features</a>
+  </nav>
 </header>
 
 <section class="hero">
@@ -49,26 +60,31 @@ footer{text-align:center;padding:30px;color:#71809c;border-top:1px solid #202a40
 
   <div class="panel" id="check">
     <label for="urlInput">Paste a link you want to check</label>
+
     <div class="inputrow">
-      <input id="urlInput" type="url" placeholder="https://example.com" />
-      <button id="checkButton" onclick="checkLink()">Check Link</button>
+      <input id="urlInput" type="url" placeholder="https://example.com">
+      <button id="checkButton" type="button" onclick="checkLink()">Check Link</button>
     </div>
+
     <div id="result"></div>
-    <div class="note">Prototype stage: link submission is available. Full verification is not connected yet.</div>
+    <div class="note">Prototype stage: link risk checking is connected. Full content verification is still under development.</div>
   </div>
 </section>
 
 <section class="features" id="features">
   <h2>What TrustCheck aims to do</h2>
+
   <div class="cards">
     <div class="card">
       <h3>Link Checking</h3>
       <p>Submit a website or online post link for review.</p>
     </div>
+
     <div class="card">
       <h3>Scam Awareness</h3>
       <p>Help users become more careful about suspicious online offers.</p>
     </div>
+
     <div class="card">
       <h3>Evidence-Based Results</h3>
       <p>Future verification features will aim to show evidence behind their findings.</p>
@@ -85,6 +101,7 @@ async function checkLink() {
   const input = document.getElementById("urlInput");
   const button = document.getElementById("checkButton");
   const result = document.getElementById("result");
+
   const value = input.value.trim();
 
   result.style.display = "block";
@@ -95,9 +112,13 @@ async function checkLink() {
   }
 
   let validUrl;
+
   try {
     validUrl = new URL(value);
-    if (!["http:", "https:"].includes(validUrl.protocol)) throw new Error();
+
+    if (!["http:", "https:"].includes(validUrl.protocol)) {
+      throw new Error();
+    }
   } catch {
     result.textContent = "Please enter a valid website link starting with https:// or http://";
     return;
@@ -118,73 +139,19 @@ async function checkLink() {
 
     if (!response.ok) {
       throw new Error(data.error || "The request could not be completed.");
-        const claimResponse = await fetch(
-      "https://trustcheck-api.mohammademteaz2.workers.dev/api/claim",
-      {
-        method: "POST",
-        headers: {"Content-Type": "application/json"},
-        body: JSON.stringify({claimText: validUrl.href})
-      }
-    );
-
-    const claimData = await claimResponse.json();
-
-    if (!claimResponse.ok) {
-      throw new Error(claimData.error || "Claim submission failed.");
-    }
-
-    const checkId = claimData.checkId;
-
-    await fetch(
-      "https://trustcheck-api.mohammademteaz2.workers.dev/api/evidence-search",
-      {
-        method: "POST",
-        headers: {"Content-Type": "application/json"},
-        body: JSON.stringify({checkId})
-      }
-    );
-
-    await fetch(
-      "https://trustcheck-api.mohammademteaz2.workers.dev/api/analyze",
-      {
-        method: "POST",
-        headers: {"Content-Type": "application/json"},
-        body: JSON.stringify({checkId})
-      }
-    );
-
-    await fetch(
-      "https://trustcheck-api.mohammademteaz2.workers.dev/api/verify-sources",
-      {
-        method: "POST",
-        headers: {"Content-Type": "application/json"},
-        body: JSON.stringify({checkId})
-      }
-    );
-
-    const verdictResponse = await fetch(
-      "https://trustcheck-api.mohammademteaz2.workers.dev/api/final-verdict",
-      {
-        method: "POST",
-        headers: {"Content-Type": "application/json"},
-        body: JSON.stringify({checkId})
-      }
-    );
-
-    const verdictData = await verdictResponse.json();
-
-    if (!verdictResponse.ok) {
-      throw new Error(verdictData.error || "Verdict failed.");
     }
 
     result.textContent =
-      "Result: " + verdictData.verdict +
-      "\nClaim: " + verdictData.claim +
-      "\nExplanation: " + verdictData.explanation;
+      "Link submitted successfully!\n" +
+      "Risk level: " + (data.risk_level || "Not available") +
+      "\nSubmitted link: " + (data.submittedUrl || validUrl.href) +
+      "\n\nNote: This is a preliminary link check, not proof that the linked content is true or false.";
 
-      
   } catch (error) {
-    result.textContent = "Connection error: " + error.message;
+    result.textContent =
+      "Connection error: " + error.message +
+      "\n\nPlease check the API connection and try again.";
+
   } finally {
     button.disabled = false;
     button.textContent = "Check Link";

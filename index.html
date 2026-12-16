@@ -4,6 +4,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<meta name="google-site-verification" content="yTtDj6i1gtot_T54fQn5uBF2mvHk7fYBrIhKYBWVj7E" />
+
 <title>TrustCheck — Verify Before You Trust</title>
 
 <style>
@@ -185,7 +188,6 @@ async function checkClaim() {
   result.textContent = "Step 1/5: Saving your claim...";
 
   try {
-    // Step 1: Save claim
     const saved = await apiPost("/api/claim", {claimText});
     const checkId = saved.checkId;
 
@@ -197,7 +199,6 @@ async function checkClaim() {
       "Claim saved successfully.\nCheck ID: " + checkId +
       "\n\nStep 2/5: Searching reference sources...";
 
-    // Step 2: Search evidence
     const evidence = await apiPost("/api/evidence-search", {checkId});
 
     result.textContent =
@@ -206,7 +207,6 @@ async function checkClaim() {
       "\nSources found: " + evidence.sourcesFound +
       "\n\nStep 3/5: Analyzing source relevance...";
 
-    // Step 3: Analyze evidence
     const analysis = await apiPost("/api/analyze", {checkId});
 
     result.textContent =
@@ -215,7 +215,6 @@ async function checkClaim() {
       "\nSources analyzed: " + analysis.analyzed +
       "\n\nStep 4/5: Checking source domains...";
 
-    // Step 4: Verify source domains
     const verification = await apiPost("/api/verify-sources", {checkId});
 
     result.textContent =
@@ -225,7 +224,6 @@ async function checkClaim() {
       "\nDomains checked: " + verification.verified +
       "\n\nStep 5/5: Preparing preliminary result...";
 
-    // Step 5: Get preliminary verdict
     const finalResult = await apiPost("/api/final-verdict", {checkId});
 
     let output =
